@@ -1,0 +1,43 @@
+---
+- name: Deploy Node.js Application
+  hosts: vbox
+  tasks:
+    - name: Install Node.js and npm
+      apt:
+        name:
+          - nodejs
+          - npm
+        state: present
+      become: yes
+
+    - name: Buat direktori aplikasi
+      file:
+        path: /opt/myapp
+        state: directory
+        owner: rano
+        group: rano
+        mode: '0755'
+      become: yes
+
+    - name: Copy application files
+      copy:
+        src: /home/rano/ansible_project/app.js
+        dest: /opt/myapp/app.js
+      become: yes
+
+    - name: Copy package.json
+      copy:
+        src: /home/rano/ansible_project/package.json
+        dest: /opt/myapp/package.json
+      become: yes
+
+    - name: Install dependencies
+      npm:
+        path: /opt/myapp
+        state: present
+      become: yes
+
+    - name: Start Node.js application
+      command: node /opt/myapp/app.js
+      async: 10
+      poll: 0
